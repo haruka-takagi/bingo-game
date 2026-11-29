@@ -3,63 +3,181 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ヒューマンビンゴ</title>
+  <title>Christmas Human Bingo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
-    :root { --text:#172033; --muted:#64748b; --line:#dbe3ef; --primary:#3157d5; --primary2:#6d5dfc; --shadow:0 14px 38px rgba(31,41,55,.12); }
+    :root {
+      --claret:#7b1e2b; --claret-deep:#5a121d; --holly:#1f4a36; --holly-deep:#123326;
+      --gold:#b8913a; --gold-soft:#d9bf7a; --cream:#fbf6ea; --paper:#f4ecd8; --ink:#2b2118; --ink-soft:#6b5a48;
+      --serif-en:"Cormorant Garamond","Shippori Mincho",Georgia,serif;
+      --serif-jp:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+      --display:"Playfair Display",Georgia,serif;
+    }
     * { box-sizing:border-box; }
-    body { margin:0; min-height:100vh; font-family:system-ui,-apple-system,"Segoe UI","Noto Sans JP",sans-serif; color:var(--text); background:linear-gradient(135deg,#eef2ff,#f8fafc 46%,#e0f2fe); }
+    html { background:var(--claret-deep); }
+    body {
+      margin:0; min-height:100vh; font-family:var(--serif-en); color:var(--ink);
+      background-color:var(--claret);
+      /* さりげないタータンチェック */
+      background-image:
+        repeating-linear-gradient(90deg, rgba(18,51,38,.55) 0 34px, transparent 34px 68px, rgba(217,191,122,.18) 68px 70px, transparent 70px 136px),
+        repeating-linear-gradient(0deg, rgba(18,51,38,.55) 0 34px, transparent 34px 68px, rgba(217,191,122,.18) 68px 70px, transparent 70px 136px),
+        repeating-linear-gradient(45deg, rgba(0,0,0,.06) 0 2px, transparent 2px 4px);
+    }
+    /* 静かに降る雪 */
+    body::before {
+      content:""; position:fixed; inset:-100% 0 0; pointer-events:none; z-index:0; opacity:.55;
+      background-image:
+        radial-gradient(2px 2px at 20px 30px,#fff 50%,transparent 51%),
+        radial-gradient(1.5px 1.5px at 90px 120px,#fff 50%,transparent 51%),
+        radial-gradient(2.5px 2.5px at 160px 60px,#fff 50%,transparent 51%),
+        radial-gradient(1.5px 1.5px at 230px 170px,#fff 50%,transparent 51%),
+        radial-gradient(2px 2px at 60px 210px,#fff 50%,transparent 51%);
+      background-size:260px 240px;
+      animation:snow 28s linear infinite;
+    }
+    @keyframes snow { to { transform:translateY(50%); } }
+    @media (prefers-reduced-motion:reduce) { body::before { animation:none; } }
+
     button { font:inherit; cursor:pointer; }
-    .wrap { max-width:900px; margin:auto; padding:20px; }
-    .panel { margin-top:18px; padding:clamp(16px,4vw,30px); background:rgba(255,255,255,.96); border-radius:22px; box-shadow:var(--shadow); }
+    .wrap { position:relative; z-index:1; max-width:860px; margin:auto; padding:28px 16px 40px; }
+
+    /* クリスマスカード風の紙 */
+    .panel {
+      position:relative; padding:clamp(22px,5vw,44px) clamp(14px,4vw,40px) clamp(22px,4vw,34px);
+      background:var(--cream);
+      background-image:radial-gradient(ellipse at top, rgba(255,255,255,.7), transparent 60%), linear-gradient(var(--cream),var(--paper));
+      border:1px solid var(--gold);
+      outline:6px solid var(--cream); outline-offset:-14px;
+      box-shadow:inset 0 0 0 9px var(--cream), inset 0 0 0 10px var(--gold), 0 18px 40px rgba(0,0,0,.35);
+    }
+
     .hero { text-align:center; }
-    .hero h1 { margin:0 0 7px; font-size:clamp(25px,5vw,40px); }
-    .hero p { margin:0; color:var(--muted); }
-    .bingo { display:grid; gap:8px; max-width:760px; margin:20px auto; }
-    .cell { position:relative; min-height:104px; padding:9px; display:flex; align-items:center; justify-content:center; text-align:center; line-height:1.35; font-weight:750; color:#27324a; background:#fff; border:2px solid var(--line); border-radius:14px; transition:.18s; word-break:break-word; }
-    .cell:hover { transform:translateY(-2px); border-color:#9db0dc; }
-    .cell.open { color:#fff; border-color:#2563eb; background:linear-gradient(145deg,var(--primary),#7758e8); box-shadow:0 7px 18px rgba(49,87,213,.28); }
-    .cell.open::after { content:"✓"; position:absolute; top:5px; right:8px; font-size:18px; font-weight:900; }
-    .card-no { display:inline-block; margin-top:10px; padding:4px 12px; font-size:13px; font-weight:800; color:#3157d5; background:#eef2ff; border-radius:999px; }
-    .status { min-height:25px; text-align:center; color:var(--muted); font-weight:700; }
-    .actions { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:14px; }
-    .btn { border:0; border-radius:12px; padding:11px 16px; font-weight:800; }
-    .secondary { background:#edf2f7; color:#314158; }
-    .danger { background:#fee2e2; color:#991b1b; }
-    .notice { margin:14px 0; padding:12px 14px; color:#854d0e; background:#fefce8; border:1px solid #fde68a; border-radius:12px; }
+    .holly { display:block; width:86px; height:auto; margin:0 auto 6px; }
+    .kicker { margin:0; font-family:var(--display); font-style:italic; font-weight:700; letter-spacing:.04em; color:var(--holly); font-size:clamp(18px,3.6vw,22px); }
+    .hero h1 {
+      margin:6px 0 4px; font-family:var(--serif-jp); font-weight:700; color:var(--claret);
+      font-size:clamp(24px,5.4vw,38px); letter-spacing:.06em; line-height:1.3;
+    }
+    .rule { display:flex; align-items:center; justify-content:center; gap:12px; margin:12px auto 14px; color:var(--gold); max-width:420px; }
+    .rule::before, .rule::after { content:""; flex:1; height:0; border-top:1px solid var(--gold); border-bottom:1px solid var(--gold); padding-top:2px; }
+    .rule span { font-size:15px; line-height:1; }
+    .lead { margin:0; font-size:clamp(17px,3.4vw,19px); font-style:italic; color:var(--ink-soft); }
+    .lead-jp { margin:2px 0 0; font-family:var(--serif-jp); font-size:13px; color:var(--ink-soft); }
+    .card-no {
+      display:inline-block; margin-top:14px; padding:3px 14px 4px; font-family:var(--serif-en); font-weight:700;
+      font-size:15px; letter-spacing:.14em; text-transform:uppercase; color:var(--holly);
+      border-top:1px solid var(--holly); border-bottom:1px solid var(--holly);
+    }
+
+    .bingo { display:grid; gap:7px; max-width:720px; margin:24px auto 16px; padding:7px; background:var(--holly); border:1px solid var(--gold); box-shadow:inset 0 0 0 3px var(--holly), inset 0 0 0 4px var(--gold-soft); }
+    .cell {
+      position:relative; min-height:104px; padding:12px 8px; display:flex; align-items:center; justify-content:center;
+      text-align:center; line-height:1.45; font-family:var(--serif-jp); font-weight:600; font-size:15px; color:var(--ink);
+      background:var(--cream); border:0; border-radius:2px; box-shadow:inset 0 0 0 1px rgba(184,145,58,.55), inset 0 0 0 4px var(--cream), inset 0 0 0 5px rgba(184,145,58,.3);
+      transition:background-color .2s, color .2s, transform .15s; word-break:break-word;
+    }
+    .cell:hover { background:#fffaf0; }
+    .cell:active { transform:scale(.98); }
+    .cell:focus-visible { outline:3px solid var(--gold); outline-offset:1px; }
+    .cell.open {
+      color:var(--cream); background:var(--claret);
+      box-shadow:inset 0 0 0 1px var(--gold), inset 0 0 0 4px var(--claret), inset 0 0 0 5px var(--gold-soft);
+    }
+    /* 金の封蝋スタンプ */
+    .cell.open::after {
+      content:"✓"; position:absolute; top:6px; right:6px; width:24px; height:24px; display:grid; place-items:center;
+      font-family:var(--serif-en); font-size:14px; font-weight:700; color:var(--claret-deep);
+      background:radial-gradient(circle at 35% 30%, #f3dc9a, var(--gold) 60%, #8a6a24);
+      border-radius:50%; box-shadow:0 1px 2px rgba(0,0,0,.35); transform:rotate(-12deg);
+    }
+
+    .status { min-height:25px; text-align:center; font-size:18px; font-weight:600; color:var(--holly); letter-spacing:.04em; }
+    .status small { font-family:var(--serif-jp); font-size:12px; color:var(--ink-soft); margin-left:6px; letter-spacing:0; }
+    .actions { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:16px; }
+    .btn {
+      display:inline-flex; flex-direction:column; align-items:center; gap:1px; min-width:170px;
+      padding:9px 18px 8px; border-radius:2px; font-family:var(--serif-en); font-weight:700; font-size:16px; letter-spacing:.03em;
+      transition:background-color .15s, color .15s;
+    }
+    .btn small { font-family:var(--serif-jp); font-weight:500; font-size:11px; letter-spacing:0; opacity:.85; }
+    .secondary { color:var(--holly); background:transparent; border:1px solid var(--holly); }
+    .secondary:hover { color:var(--cream); background:var(--holly); }
+    .danger { color:var(--claret); background:transparent; border:1px solid var(--claret); }
+    .danger:hover { color:var(--cream); background:var(--claret); }
+    .primary { color:var(--cream); background:var(--claret); border:1px solid var(--gold); box-shadow:inset 0 0 0 2px var(--claret), inset 0 0 0 3px var(--gold-soft); }
+    .primary:hover { background:var(--claret-deep); }
+
+    .notice { margin:16px 0; padding:10px 14px; font-family:var(--serif-jp); font-size:13px; color:var(--claret-deep); background:#f6e7d0; border-left:3px solid var(--claret); }
+    .footer { margin-top:22px; text-align:center; font-style:italic; color:var(--ink-soft); font-size:15px; }
     .hidden { display:none !important; }
-    .celebrate { position:fixed; inset:0; z-index:30; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(17,24,39,.72); }
-    .celebrate-card { width:min(520px,100%); padding:34px 28px; text-align:center; background:white; border-radius:26px; box-shadow:0 30px 70px rgba(0,0,0,.3); animation:pop .4s ease; }
-    .celebrate h2 { margin:0; color:#5b4ce4; font-size:clamp(42px,11vw,74px); }
-    .celebrate p { margin:8px 0 22px; font-size:22px; font-weight:900; }
-    .primary { color:#fff; background:linear-gradient(135deg,var(--primary),var(--primary2)); }
-    @keyframes pop { from { transform:scale(.72); opacity:0; } to { transform:scale(1); opacity:1; } }
-    @media(max-width:640px) { .wrap{padding:10px}.panel{border-radius:16px}.bingo{gap:5px}.cell{min-height:82px;padding:6px;font-size:13px} }
+
+    .celebrate { position:fixed; inset:0; z-index:30; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(18,30,24,.78); }
+    .celebrate-card {
+      width:min(480px,100%); padding:36px 26px 30px; text-align:center; background:var(--cream);
+      border:1px solid var(--gold); box-shadow:inset 0 0 0 8px var(--cream), inset 0 0 0 9px var(--gold), 0 30px 70px rgba(0,0,0,.45);
+      animation:pop .45s cubic-bezier(.2,.9,.3,1.2);
+    }
+    .celebrate .holly { width:110px; }
+    .celebrate h2 { margin:4px 0 0; font-family:var(--display); font-weight:900; color:var(--claret); font-size:clamp(52px,14vw,84px); letter-spacing:.02em; line-height:1; }
+    .celebrate .well-done { margin:10px 0 2px; font-family:var(--display); font-style:italic; font-weight:700; font-size:24px; color:var(--holly); }
+    .celebrate .jp { margin:0 0 22px; font-family:var(--serif-jp); font-size:14px; color:var(--ink-soft); }
+    @keyframes pop { from { transform:scale(.8) rotate(-2deg); opacity:0; } to { transform:none; opacity:1; } }
+
+    @media (max-width:640px) {
+      .wrap { padding:14px 10px 28px; }
+      .bingo { gap:4px; padding:5px; }
+      .cell { min-height:84px; padding:8px 4px; font-size:12.5px; line-height:1.4; }
+      .cell.open::after { width:18px; height:18px; font-size:11px; top:4px; right:4px; }
+      .btn { min-width:0; flex:1 1 140px; }
+    }
   </style>
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="holly" viewBox="0 0 120 56">
+        <path d="M58 30 C48 18 34 10 14 12 C18 16 16 20 12 22 C18 24 18 28 14 32 C20 32 22 36 20 40 C30 36 44 36 58 30 Z" fill="#1f4a36"/>
+        <path d="M58 30 C40 26 28 22 16 18" stroke="#3d7a5a" stroke-width="1.2" fill="none"/>
+        <path d="M62 30 C72 18 86 10 106 12 C102 16 104 20 108 22 C102 24 102 28 106 32 C100 32 98 36 100 40 C90 36 76 36 62 30 Z" fill="#1f4a36"/>
+        <path d="M62 30 C80 26 92 22 104 18" stroke="#3d7a5a" stroke-width="1.2" fill="none"/>
+        <circle cx="54" cy="34" r="7" fill="#9c2233"/><circle cx="66" cy="34" r="7" fill="#9c2233"/><circle cx="60" cy="24" r="7" fill="#b02a3c"/>
+        <circle cx="52" cy="32" r="2" fill="#fff" opacity=".55"/><circle cx="64" cy="32" r="2" fill="#fff" opacity=".55"/><circle cx="58" cy="22" r="2" fill="#fff" opacity=".55"/>
+      </symbol>
+    </defs>
+  </svg>
+
   <main class="wrap">
     <section class="panel">
       <div class="hero">
+        <svg class="holly" viewBox="0 0 120 56" aria-hidden="true"><use href="#holly"/></svg>
+        <p class="kicker">A Very Merry Christmas Party</p>
         <h1 id="eventTitle"></h1>
-        <p>会話して当てはまる人を見つけたら、マスをタップしてください。</p>
+        <div class="rule" aria-hidden="true"><span>✦</span></div>
+        <p class="lead">Have a natter, find someone who fits, then tap the square.</p>
+        <p class="lead-jp">会話して当てはまる人を見つけたら、マスをタップしてください。</p>
         <div id="cardNo" class="card-no"></div>
       </div>
       <div id="storageNotice" class="notice hidden"></div>
       <div id="bingo" class="bingo" aria-label="ビンゴカード"></div>
       <div id="status" class="status" aria-live="polite"></div>
       <div class="actions">
-        <button id="reshuffle" class="btn secondary" type="button">カードを作り直す</button>
-        <button id="reset" class="btn danger" type="button">穴をすべて戻す</button>
+        <button id="reshuffle" class="btn secondary" type="button">Deal a New Card<small>カードを作り直す</small></button>
+        <button id="reset" class="btn danger" type="button">Clear All Squares<small>穴をすべて戻す</small></button>
       </div>
+      <p class="footer">Wishing you a Happy Christmas &amp; a prosperous New Year</p>
     </section>
   </main>
 
   <div id="celebrate" class="celebrate hidden" role="dialog" aria-modal="true" aria-labelledby="winTitle">
     <div class="celebrate-card">
-      <div style="font-size:36px">🎊✨🎉</div>
-      <h2 id="winTitle">BINGO!</h2>
-      <p>Congratulations!</p>
-      <button id="closeCelebrate" class="btn primary" type="button">カードに戻る</button>
+      <svg class="holly" viewBox="0 0 120 56" aria-hidden="true"><use href="#holly"/></svg>
+      <h2 id="winTitle">Bingo!</h2>
+      <p class="well-done">Jolly well done!</p>
+      <p class="jp">おめでとうございます！</p>
+      <button id="closeCelebrate" class="btn primary" type="button">Back to My Card<small>カードに戻る</small></button>
     </div>
   </div>
 
@@ -176,7 +294,7 @@
       function render() {
         const needed = config.size ** 2;
         $("#eventTitle").textContent = config.title;
-        $("#cardNo").textContent = `カード No.${cardNo}`;
+        $("#cardNo").textContent = `Card No. ${cardNo}`;
         $("#bingo").style.gridTemplateColumns = `repeat(${config.size}, 1fr)`;
         $("#bingo").innerHTML = "";
 
@@ -200,7 +318,11 @@
           $("#bingo").appendChild(button);
         });
 
-        $("#status").textContent = `${opened.size} / ${needed} マス達成`;
+        $("#status").innerHTML = "";
+        $("#status").append(`${opened.size} of ${needed} squares marked`);
+        const jp = document.createElement("small");
+        jp.textContent = `${opened.size} / ${needed} マス達成`;
+        $("#status").appendChild(jp);
       }
 
       $("#reshuffle").addEventListener("click", () => {
